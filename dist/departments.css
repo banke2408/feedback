@@ -1,0 +1,43 @@
+.layout.department-switcher { padding-bottom: 0; }
+.department-switcher ~ main.layout { padding-top: 0; }
+
+.department-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .35rem;
+  width: fit-content;
+  margin-bottom: 1rem;
+  padding: .25rem;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #ecf2ec;
+}
+
+.department-nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: .46rem .85rem;
+  border-radius: 8px;
+  color: var(--forest);
+  text-decoration: none;
+  font-size: .875rem;
+  font-weight: 700;
+}
+
+.department-nav a:hover { background: #dcebdd; }
+.department-nav a[aria-current="page"] { background: var(--forest); color: #fff; }
+
+body[data-department="core"] .analysis-grid,
+body[data-department="core"] .highlight-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+}
+
+body[data-department="core"] .analysis-counts {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+body[data-department="core"] .facility-choice:disabled {
+  cursor: default;
+  opacity: .63;
+}

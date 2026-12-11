@@ -46,6 +46,10 @@
   const formatNumber = new Intl.NumberFormat("en-IN");
   const batchSort = new Intl.Collator("en", { numeric: true });
   const trainers = [...new Set(dataset.records.map((record) => record.trainer))];
+  if (Array.isArray(dataset.trainerOrder)) {
+    const order = new Map(dataset.trainerOrder.map((trainer, index) => [trainer, index]));
+    trainers.sort((a, b) => (order.get(a) ?? order.size) - (order.get(b) ?? order.size));
+  }
   const trainerFilter = byId("trainer-filter");
   const batchFilter = byId("batch-filter");
   const topicFilter = byId("topic-filter");
@@ -174,6 +178,11 @@
     byId("kpi-mixed").textContent = formatNumber.format(totals.get("mixed"));
     byId("kpi-improve").textContent = formatNumber.format(totals.get("bad"));
     byId("kpi-campus").textContent = formatNumber.format(totals.get("campus"));
+    const observationCard = byId("kpi-observation-card");
+    if (observationCard && totals.get("neutral")) {
+      observationCard.hidden = false;
+      byId("kpi-observation").textContent = formatNumber.format(totals.get("neutral"));
+    }
     byId("coverage").textContent = `${plural(pointTotal, "feedback point")} across ${plural(trainerBatchTotal, "trainer batch", "trainer batches")}`;
     const sourceCount = dataset.sources?.length;
     byId("provenance-note").textContent = sourceCount
@@ -232,6 +241,7 @@
       node("li", "", "Improvement only covers a training concern or request without praise."),
       node("li", "", "Infrastructure covers points that flag a college facility issue."),
     );
+    if (totals.get("neutral")) guide.append(node("li", "", "Observation covers factual points or points with an uncertain tone."));
     byId("category-note").append(guide);
     byId("category-note").append(node("p", "", "A comment can contain more than one distinct point. Excerpts from the same comment share its source page and entry."));
     const notes = Array.isArray(dataset.notes) ? dataset.notes.filter((note) => typeof note === "string") : [];
@@ -274,6 +284,10 @@
 
   function renderInfrastructure() {
     const facilityCount = infrastructurePoints.length;
+    if (!facilityCount) {
+      byId("facility-summary").textContent = "The reviewed forms recorded zero college infrastructure issues.";
+      return;
+    }
     byId("facility-summary").textContent = `${plural(facilityCount, "feedback point")} flag issues for the college to address. Select a category to read them here.`;
     const reportsSection = byId("facility-reports");
     const heading = byId("facility-reports-title");
@@ -286,6 +300,7 @@
       );
       const button = node("button", "facility-choice");
       button.type = "button";
+      button.disabled = !matching.length;
       button.setAttribute("aria-label", `View ${label.toLowerCase()}, ${plural(matching.length, "point")}`);
       button.setAttribute("aria-controls", reportsSection.id);
       button.setAttribute("aria-expanded", "false");
@@ -314,6 +329,7 @@
       .map(([key, { name }]) => ({
         key, name, count: trainingPoints.filter((point) => hasConcern(feedbackCategory(point, key))).length,
       }))
+      .filter(({ count }) => count > 0)
       .sort((a, b) => b.count - a.count)
       .slice(0, 6);
     const max = topics[0]?.count || 1;
@@ -335,6 +351,7 @@
     const mixed = totals.get("mixed");
     const concerns = mixed + totals.get("bad");
     byId("highlight-context").textContent = `Of the ${plural(concerns, "training point")} that raise a concern, ${formatNumber.format(mixed)} also include praise.`;
+    const highlightGrid = byId("highlight-grid");
     for (const trainer of trainers) {
       const highlight = window.feedbackHighlights?.[trainer];
       const example = highlight && feedbackPoints.find((point) => point.record.id === highlight.id);
@@ -348,8 +365,10 @@
       details.append(node("summary", "highlight-link", "Read full response"),
         node("p", "feedback-body", example.record.comment), node("p", "record-source", sourceReference(example.record)));
       card.append(heading, quote, action, details);
-      byId("highlight-grid").append(card);
+      highlightGrid.append(card);
     }
+    const highlightSection = byId("learner-highlights");
+    if (highlightSection) highlightSection.hidden = !highlightGrid.children.length;
   }
 
   const categoryButtons = new Map();

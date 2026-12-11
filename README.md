@@ -1,10 +1,10 @@
 # Trainer Feedback Dashboard
 
-A static dashboard for exploring learner feedback by trainer, batch, category, and topic. It separates teaching feedback from college infrastructure issues and links feedback excerpts to their source entries.
+A static dashboard for exploring IT and Core Department learner feedback by trainer, batch, category, and topic. It separates teaching feedback from college infrastructure issues and links feedback excerpts to their source entries.
 
 ## Run locally
 
-Copy the five data files from an authorized copy of the dashboard into this repository's `dist/` directory.
+For IT, copy these files from an authorized copy of the dashboard into `dist/`.
 
 - `feedback-data.js`
 - `feedback-highlights.js`
@@ -12,10 +12,12 @@ Copy the five data files from an authorized copy of the dashboard into this repo
 - `feedback-point-topics.js`
 - `feedback-topics.js`
 
+For Core, copy `core-feedback.js` into `dist/core/`.
+
 Start the local server from the repository root.
 
 ```sh
 python3 -m http.server 8000 --bind 127.0.0.1 --directory dist
 ```
 
-Open the [dashboard](http://127.0.0.1:8000/). The data files are ignored by Git and are loaded locally by the browser.
+Open the [IT dashboard](http://127.0.0.1:8000/) or the [Core dashboard](http://127.0.0.1:8000/core/). Each dashboard loads its own authorized data files, which are ignored by Git.

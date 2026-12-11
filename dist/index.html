@@ -9,12 +9,13 @@
   <title>Trainer Feedback</title>
   <link rel="stylesheet" href="./styles.css?v=9">
   <link rel="stylesheet" href="./charts.css?v=5">
+  <link rel="stylesheet" href="./departments.css">
   <script src="./feedback-data.js" defer></script>
   <script src="./feedback-topics.js?v=5" defer></script>
   <script src="./feedback-highlights.js" defer></script>
   <script src="./feedback-points.js" defer></script>
   <script src="./feedback-point-topics.js?v=9" defer></script>
-  <script src="./app.js?v=9" defer></script>
+  <script src="./app.js?v=10" defer></script>
 </head>
 <body>
   <a class="skip-link" id="skip-to-feedback" href="#explorer" hidden>Skip to feedback explorer</a>
@@ -32,6 +33,13 @@
       </nav>
     </div>
   </header>
+
+  <div class="layout department-switcher">
+    <nav class="department-nav" aria-label="Department">
+      <a href="./" aria-current="page">IT Department</a>
+      <a href="./core/index.html">Core Department</a>
+    </nav>
+  </div>
 
   <main class="layout" id="data-error" hidden>
     <section class="panel" aria-labelledby="setup-title">

@@ -6,4 +6,5 @@
 /dist/feedback-points.js
 /dist/feedback-point-topics.js
 /dist/feedback-topics.js
+/dist/core/core-feedback.js
 *.pdf
