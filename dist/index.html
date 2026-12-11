@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Review learner feedback by trainer, batch, sentiment, and topic, including teaching and college facilities.">
+  <meta name="theme-color" content="#f6f7f2">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Trainer Feedback</title>
+  <link rel="stylesheet" href="./styles.css?v=9">
+  <link rel="stylesheet" href="./charts.css?v=5">
+  <script src="./feedback-data.js" defer></script>
+  <script src="./feedback-topics.js?v=5" defer></script>
+  <script src="./feedback-highlights.js" defer></script>
+  <script src="./feedback-points.js" defer></script>
+  <script src="./feedback-point-topics.js?v=9" defer></script>
+  <script src="./app.js?v=9" defer></script>
+</head>
+<body>
+  <a class="skip-link" id="skip-to-feedback" href="#explorer" hidden>Skip to feedback explorer</a>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#top" aria-label="Trainer Feedback home">
+        <span class="brand-icon" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="brand-name">Trainer Feedback</span>
+      </a>
+      <nav class="topbar-nav" id="dashboard-navigation" aria-label="Dashboard" hidden>
+        <a href="#college-infrastructure">Infrastructure</a>
+        <a href="#overview">Overview</a>
+        <a href="#trainer-analysis">Trainer analysis</a>
+        <a class="topbar-jump" href="#explorer">Explore feedback</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="layout" id="data-error" hidden>
+    <section class="panel" aria-labelledby="setup-title">
+      <div class="panel-heading">
+        <h1 id="setup-title">Set up feedback data</h1>
+        <p>Copy your authorized feedback data files into the dashboard directory. See the repository README for the required files and local setup steps.</p>
+      </div>
+    </section>
+  </main>
+  <noscript><div class="layout">Enable JavaScript to use the feedback dashboard.</div></noscript>
+
+  <main class="layout" id="top" hidden>
+    <section class="hero" aria-labelledby="page-title">
+      <div class="hero-content">
+        <p class="eyebrow">Learner feedback</p>
+        <h1 id="page-title">Trainer feedback<br><span class="accent">dashboard</span></h1>
+        <p>See what learners valued and where training could improve. Review teaching, training priorities, and classroom facilities in one place.</p>
+        <a class="hero-action" href="#overview">View feedback summary</a>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <div class="hero-orbit"><strong id="hero-points">–</strong><span>Feedback points</span></div>
+        <div class="hero-caption"><span id="hero-batches"></span></div>
+      </div>
+    </section>
+
+    <section class="panel facility-panel" id="college-infrastructure" aria-labelledby="facility-title">
+      <div class="panel-heading">
+        <h2 id="facility-title">College infrastructure</h2>
+        <p id="facility-summary"></p>
+      </div>
+      <div class="facility-grid" id="facility-links" role="group" aria-label="Show infrastructure feedback points"></div>
+      <div class="facility-reports" id="facility-reports" hidden>
+        <div class="facility-reports-heading">
+          <h3 id="facility-reports-title" tabindex="-1"></h3>
+          <button class="reset-button" id="facility-close" type="button">Hide points</button>
+        </div>
+        <div class="results-list" id="facility-list" aria-labelledby="facility-reports-title"></div>
+      </div>
+    </section>
+
+    <section class="overview" id="overview" aria-labelledby="overview-title">
+      <div class="section-heading">
+        <h2 id="overview-title">Feedback overview</h2>
+        <p id="coverage"></p>
+      </div>
+      <p class="provenance-note" id="provenance-note"></p>
+
+      <div class="kpis">
+        <article class="kpi positive">
+          <span class="kpi-icon" aria-hidden="true">✓</span>
+          <p class="kpi-label">Positive only</p>
+          <p class="kpi-value" id="kpi-positive">–</p>
+          <p class="kpi-note">Praise or favorable observations</p>
+        </article>
+        <article class="kpi mixed">
+          <span class="kpi-icon" aria-hidden="true">±</span>
+          <p class="kpi-label">Mixed feedback</p>
+          <p class="kpi-value" id="kpi-mixed">–</p>
+          <p class="kpi-note">Praise and a training concern</p>
+        </article>
+        <article class="kpi improve">
+          <span class="kpi-icon" aria-hidden="true">!</span>
+          <p class="kpi-label">Improvement only</p>
+          <p class="kpi-value" id="kpi-improve">–</p>
+          <p class="kpi-note">A training concern without praise</p>
+        </article>
+        <article class="kpi campus">
+          <span class="kpi-icon" aria-hidden="true">▦</span>
+          <p class="kpi-label">Infrastructure</p>
+          <p class="kpi-value" id="kpi-campus">–</p>
+          <p class="kpi-note">College facility issues</p>
+        </article>
+      </div>
+
+      <div class="overview-grid presentation-overview">
+        <section class="panel sentiment-panel" aria-labelledby="mix-title">
+          <div class="panel-heading">
+            <h3 id="mix-title">Overall feedback breakdown</h3>
+            <p>Each feedback point is counted once.</p>
+          </div>
+          <div class="sentiment-visual">
+            <div class="sentiment-donut" id="sentiment-donut" aria-hidden="true">
+              <div class="donut-center"><strong id="donut-total">–</strong><span>Feedback points</span></div>
+            </div>
+            <div class="mix-legend" id="mix-legend"></div>
+          </div>
+          <details class="category-guide">
+            <summary>How feedback is classified</summary>
+            <div id="category-note"></div>
+          </details>
+        </section>
+
+        <section class="panel trainer-chart-panel" aria-labelledby="trainer-title">
+          <div class="panel-heading">
+            <h3 id="trainer-title">Feedback by trainer’s batches</h3>
+            <p>Bars include all feedback points from each trainer’s batches.</p>
+          </div>
+          <div class="trainer-chart-rows" id="trainer-chart-rows"></div>
+          <p class="chart-note">Select a trainer to browse their feedback points.</p>
+        </section>
+      </div>
+
+      <section class="panel improvement-panel" aria-labelledby="issue-title">
+        <div class="panel-heading">
+          <h3 id="issue-title">Top training improvement topics</h3>
+          <p>Counts include mixed and improvement-only points about training.</p>
+        </div>
+        <div class="issue-chart" id="issue-chart"></div>
+        <p class="chart-note">One point can mention several topics. Select a bar to read the related feedback.</p>
+      </section>
+    </section>
+
+    <section class="highlight-section" aria-labelledby="highlight-title">
+      <div class="section-heading">
+        <div>
+          <h2 id="highlight-title">What learners valued alongside their suggestions</h2>
+          <p id="highlight-context"></p>
+        </div>
+      </div>
+      <div class="highlight-grid" id="highlight-grid"></div>
+    </section>
+
+    <section id="trainer-analysis" aria-labelledby="analysis-title">
+      <div class="section-heading">
+        <div>
+          <h2 id="analysis-title">Trainer analysis</h2>
+          <p>Feedback points about teaching, pace, practice, learner support, notes, and language.</p>
+        </div>
+      </div>
+      <div class="analysis-grid" id="trainer-analysis-list"></div>
+      <p class="analysis-note">These counts use teaching topics. Use the overview chart to include all topics.</p>
+    </section>
+
+    <section class="panel explorer" id="explorer" aria-labelledby="explorer-title" tabindex="-1">
+      <div class="explorer-header">
+        <div class="panel-heading">
+          <h2 id="explorer-title">Feedback explorer</h2>
+          <p>Filter learner feedback by trainer, batch, topic, or category. Open a source reference to see the original comment.</p>
+        </div>
+        <button class="reset-button" id="reset" type="button">Reset filters</button>
+      </div>
+
+      <div class="filters">
+        <label class="filter-field" for="trainer-filter">
+          <span>Trainer</span>
+          <select id="trainer-filter"><option value="">All trainers</option></select>
+        </label>
+        <label class="filter-field" for="batch-filter">
+          <span>Batch</span>
+          <select id="batch-filter"><option value="">All batches</option></select>
+        </label>
+        <label class="filter-field" for="topic-filter">
+          <span>Topic</span>
+          <select id="topic-filter"><option value="">All topics</option></select>
+        </label>
+        <label class="filter-field search-field" for="search">
+          <span>Search feedback</span>
+          <input id="search" type="search" placeholder="Search feedback points">
+        </label>
+      </div>
+
+      <div class="filter-tabs" id="category-filter" role="group" aria-label="Filter by feedback category"></div>
+      <p class="filter-explanation" id="topic-context" hidden></p>
+
+      <div class="results-head">
+        <h3 id="results-title" tabindex="-1">Feedback points</h3>
+        <p id="result-count" aria-live="polite"></p>
+      </div>
+      <div class="results-list" id="results" aria-labelledby="results-title"></div>
+      <nav class="pagination" id="pagination" aria-label="Feedback point pages" hidden>
+        <button type="button" id="previous">Previous</button>
+        <span id="page-label"></span>
+        <button type="button" id="next">Next</button>
+      </nav>
+    </section>
+
+    <footer class="footer">
+      <span>Trainer Feedback</span>
+      <span id="source-note">Source: learner feedback forms</span>
+    </footer>
+  </main>
+</body>
+</html>

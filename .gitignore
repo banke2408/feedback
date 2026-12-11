@@ -1,0 +1,9 @@
+.DS_Store
+
+# Private feedback data and source documents
+/dist/feedback-data.js
+/dist/feedback-highlights.js
+/dist/feedback-points.js
+/dist/feedback-point-topics.js
+/dist/feedback-topics.js
+*.pdf
