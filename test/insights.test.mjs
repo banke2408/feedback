@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { flattenFeedback, scenarioText, summarizeFeedback } from '../server/insight-data.mjs';
 import { getInsights, readInsightInput } from '../server/insights.mjs';
+import { testModelConnections } from '../server/llm-providers.mjs';
 import { handleFeedbackRequest } from '../server/import-api.mjs';
 
 const input = { department: 'core', mode: 'review', question: 'How is Trainer Test doing?', trainer: '' };
@@ -70,4 +71,48 @@ test('insights route requires management authorization before reading feedback',
     method: 'POST', body: JSON.stringify(input),
   }), { FEEDBACK_ADMIN_TOKEN: 'example-access-code-for-a-test' });
   assert.equal(response.status, 401);
+});
+
+test('chat provides dashboard help and uses conversation context on follow-up questions', async () => {
+  const scoped = [...points, { ...points[0], trainer: 'Another Trainer' }];
+  const options = { load: async () => scoped };
+  const chat = readInsightInput({
+    department: 'core', mode: 'chat', provider: 'auto', question: 'What about their pace?',
+    history: [{ role: 'user', text: 'Review Trainer Test' }, { role: 'assistant', text: 'Three points.' }],
+  });
+  const result = await getInsights(chat, {}, options);
+  assert.equal(result.scope.trainer, 'Trainer Test');
+  assert.equal(result.total, 3);
+  const help = await getInsights({ ...chat, question: 'How do I upload a scanned PDF?' }, {}, options);
+  assert.equal(help.support.path, '/upload/');
+  assert.match(help.answer, /OCR/);
+  assert.equal(readInsightInput({ ...chat, history: [{ role: 'assistant', text: 'Invalid history' }] }), null);
+});
+
+test('connection checks distinguish missing keys, key rejection and successful generation', async () => {
+  const env = { GEMINI_API_KEY: 'gemini-fixture', OPENAI_API_KEY: 'openai-fixture' };
+  const pending = await testModelConnections(env, { send: () => assert.fail('Checking presence does not call providers') });
+  assert.deepEqual(pending.map(({ state }) => state), ['configured', 'configured']);
+  const check = await testModelConnections(env, { probe: true, send: async (url, request) => {
+    assert.doesNotMatch(request.body, /student@|Trainer Test/);
+    return url.includes('googleapis')
+      ? Response.json({ error: { details: [{ reason: 'API_KEY_INVALID' }] } }, { status: 400 })
+      : json({ output: [{ content: [{ type: 'output_text', text: answer }] }] });
+  } });
+  assert.deepEqual(check.map(({ state }) => state), ['credentials_rejected', 'connected']);
+  assert.doesNotMatch(JSON.stringify(check), /fixture/);
+  assert.deepEqual((await testModelConnections({})).map(({ state }) => state), ['not_configured', 'not_configured']);
+});
+
+test('chat falls back to the other configured provider in Auto mode', async () => {
+  const env = { GEMINI_API_KEY: 'gemini-fixture', OPENAI_API_KEY: 'openai-fixture' };
+  const result = await getInsights({ ...input, mode: 'chat', provider: 'auto' }, env, {
+    load: async () => points,
+    send: async (url) => url.includes('openai.com')
+      ? Response.json({ error: { code: 'insufficient_quota' } }, { status: 429 })
+      : json({ candidates: [{ content: { parts: [{ text: answer }] } }] }),
+  });
+  assert.equal(result.status, 'ai');
+  assert.equal(result.provider, 'Gemini');
+  assert.deepEqual(result.attempts, [{ provider: 'OpenAI', state: 'quota_exhausted' }]);
 });

@@ -148,16 +148,20 @@ const focusPatterns = [
   [/practi|example|exercise/, 'practice'], [/teach|explain|clarity/, 'teaching'],
 ];
 
-export function selectEvidence(points, question, mode) {
+export function selectEvidence(points, question, mode, context = '') {
   const query = question.toLowerCase();
   const focus = new Set(focusPatterns.filter(([pattern]) => pattern.test(query)).map(([, topic]) => topic));
+  if (/infrastructure|physical facilit/.test(query)) {
+    for (const topic of facility) focus.add(topic);
+  }
+  const priorFocus = new Set(focusPatterns.filter(([pattern]) => pattern.test(context.toLowerCase())).map(([, topic]) => topic));
   const words = new Set(query.match(/[\p{L}\p{N}]{4,}/gu)?.filter((word) => !['what', 'which', 'that', 'this', 'with', 'from', 'about', 'feedback', 'points'].includes(word)) ?? []);
   const priority = /improv|problem|issue|concern|priorit|fix|negative/.test(query) || mode === 'review';
   const praise = /praise|positive|strength|well/.test(query);
   const ranked = points.filter((point) => point.text).map((point) => {
     const wordsInPoint = new Set(point.text.toLowerCase().match(/[\p{L}\p{N}]{4,}/gu) ?? []);
     const topicMatch = point.tags.some((tag) => focus.has(tag.slice(0, -1)));
-    let score = topicMatch ? 8 : 0;
+    let score = topicMatch ? 8 : point.tags.some((tag) => priorFocus.has(tag.slice(0, -1))) ? 2 : 0;
     for (const word of words) if (wordsInPoint.has(word)) score += 2;
     if (priority && ['bad', 'mixed', 'campus'].includes(point.category)) score += 3;
     if (praise && point.category === 'good') score += 3;

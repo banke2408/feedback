@@ -19,7 +19,7 @@ async function serve(request) {
   if (url.pathname.startsWith('/api/')) return handleFeedbackRequest(request, env);
   if (!['GET', 'HEAD'].includes(request.method)) return new Response(null, { status: 405, headers: { Allow: 'GET, HEAD' } });
   const requested = decodeURIComponent(url.pathname);
-  if (['/core', '/upload', '/insights'].includes(requested)) return Response.redirect(new URL(`${requested}/${url.search}`, url), 308);
+  if (['/core', '/upload', '/insights', '/chat'].includes(requested)) return Response.redirect(new URL(`${requested}/${url.search}`, url), 308);
   const name = requested.endsWith('/') ? `${requested}index.html` : requested;
   const file = resolve(root, `.${name}`);
   const type = contentTypes.get(extname(file));

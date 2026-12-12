@@ -26,6 +26,11 @@
 .insight-prompts button:hover, .copy-insight:hover { background: #dfebdf; }
 .copy-insight { margin-top: .65rem; }
 #copy-status { margin-left: .5rem; }
+.model-results { display: grid; gap: .45rem; margin-top: .5rem; font-size: .82rem; }
+.model-results:empty { display: none; }
+.model-result { margin: 0; padding: .55rem .6rem; border-radius: .55rem; background: #f1f5ef; color: #334e3e; }
+.model-result strong, .model-result span { display: block; }
+.model-result[data-state="not_configured"], .model-result[data-state="credentials_rejected"] { background: #f9ede8; color: #744033; }
 .insight-submit { border: 0; border-radius: .65rem; background: #1e5640; color: #fff; min-height: 44px; font: inherit; font-weight: 700; cursor: pointer; }
 .insight-submit:disabled { opacity: .65; cursor: wait; }
 #insight-status { color: #794036; font-size: .87rem; margin: 0; }

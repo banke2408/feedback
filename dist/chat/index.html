@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#172c25">
+  <title>Feedback Chat | Trainer Feedback</title>
+  <link rel="stylesheet" href="../styles.css?v=9">
+  <link rel="stylesheet" href="../insights/insights.css?v=2">
+  <link rel="stylesheet" href="./chat.css">
+  <script src="../insights/model-status.js" defer></script>
+  <script src="./chat.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#chat">Skip to chat</a>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="brand-icon" aria-hidden="true"><i></i><i></i><i></i></span><span class="brand-name">Trainer Feedback</span></a>
+      <nav class="topbar-nav" aria-label="Dashboard">
+        <a href="../">IT Department</a><a href="../core/">Core Department</a>
+        <a href="../upload/">Upload feedback</a><a href="../insights/">AI Insights</a><a href="./" aria-current="page">Feedback Chat</a>
+      </nav>
+    </div>
+  </header>
+  <main id="chat" class="layout insights-layout">
+    <section class="insights-hero" aria-labelledby="chat-title">
+      <h1 id="chat-title">Feedback Chat</h1>
+      <p>Ask a question about learner feedback, follow up on the answer, or get help using the dashboard.</p>
+    </section>
+    <div class="insights-grid">
+      <aside class="panel insight-controls chat-controls" aria-labelledby="chat-scope">
+        <h2 id="chat-scope">Conversation settings</h2>
+        <label class="filter-field"><span>Department</span><select id="department">
+          <option value="all">Both departments</option><option value="it">IT Department</option><option value="core">Core Department</option>
+        </select></label>
+        <label class="filter-field"><span>Trainer (optional)</span><input id="trainer" list="chat-trainers" maxlength="100" placeholder="All trainers"><datalist id="chat-trainers"></datalist></label>
+        <label class="filter-field"><span>Answer with</span><select id="chat-provider">
+          <option value="auto">Auto</option><option value="OpenAI">OpenAI</option><option value="Gemini">Gemini</option>
+        </select></label>
+        <p class="insight-note">Auto tries OpenAI first and can use Gemini when available.</p>
+        <label class="filter-field"><span>Management access code</span><input id="chat-access" type="password" autocomplete="off" spellcheck="false"></label>
+        <button type="button" class="copy-insight" id="check-models">Test AI connections</button>
+        <div class="model-results" id="model-results" role="status"></div>
+      </aside>
+      <section class="panel chat-panel" aria-labelledby="conversation-title">
+        <div class="insight-heading"><h2 id="conversation-title">Conversation</h2><button type="button" class="copy-insight" id="clear-chat" disabled>Clear chat</button></div>
+        <div class="chat-log" id="chat-log" role="log" aria-label="Conversation messages" aria-live="polite">
+          <div id="chat-empty"><p>Choose a starting question or write your own.</p>
+            <div class="insight-prompts">
+              <button type="button" data-question="What are the biggest infrastructure issues?">Explore facilities</button>
+              <button type="button" data-question="Which training issues should we prioritize?">Review training priorities</button>
+              <button type="button" data-question="How do I upload a scanned feedback document?">Help with uploads</button>
+            </div>
+          </div>
+        </div>
+        <form id="chat-form" class="chat-compose">
+          <label class="filter-field"><span>Question</span><textarea id="chat-question" maxlength="600" required rows="3" placeholder="Ask about trainers, facilities, trends, or uploads"></textarea></label>
+          <div class="chat-send"><p id="chat-status" class="insight-note" role="status"></p><button class="insight-submit" id="send-question" type="submit">Send question</button></div>
+        </form>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

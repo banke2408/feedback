@@ -9,6 +9,7 @@
   const code = byId("insight-code");
   const status = byId("insight-status");
   const submit = byId("insight-submit");
+  const { request, bindProbe, messages } = window.feedbackModels;
   const formatter = new Intl.NumberFormat("en-IN");
   const labels = { good: "Positive", mixed: "Mixed", bad: "Improvement", campus: "Infrastructure", neutral: "Observation" };
   const modeNotes = {
@@ -28,6 +29,24 @@
   function showStatus(message) {
     status.hidden = !message;
     status.textContent = message;
+  }
+  function readCode() {
+    const token = code.value.trim() || access;
+    if (!token) { showStatus("Enter the management access code first."); code.focus(); }
+    return token;
+  }
+  function acceptCode(token) {
+    access = token;
+    code.value = "";
+    code.required = false;
+    code.placeholder = "Access confirmed for this visit";
+  }
+  function onUnauthorized() {
+    access = "";
+    code.value = "";
+    code.required = true;
+    code.placeholder = "Enter your access code";
+    code.focus();
   }
   function updateMode() {
     byId("mode-note").textContent = modeNotes[mode.value];
@@ -58,13 +77,15 @@
     byId("insight-empty").hidden = true;
     byId("insight-result").hidden = false;
     byId("answer").textContent = result.answer;
+    const departmentLabels = { all: "Both departments", it: "IT Department", core: "Core Department" };
+    byId("answer-scope").textContent = [departmentLabels[result.scope.department], result.scope.trainer].filter(Boolean).join(" · ");
     summary = [result.answer, ...result.steps.map((step) => `• ${step}`)].join("\n\n");
     byId("copy-status").textContent = "";
-    byId("provider-state").textContent = result.status === "ai" ? result.provider : "Data summary";
+    byId("provider-state").textContent = result.status === "ai" ? `${result.provider} · ${result.model}` : "Data summary";
     const help = byId("provider-help");
     help.hidden = result.status === "ai" || result.status === "summary";
-    help.textContent = result.status === "setup_required" ? `${result.provider} answers become available after a server key is configured.`
-      : `${result.provider} did not return an answer. The dashboard data is shown above.`;
+    help.textContent = result.status === "setup_required" ? `${result.provider} has no server key configured.`
+      : result.attempts?.map(({ provider, state }) => `${provider}: ${messages[state] ?? "unavailable"}`).join(" ") || "No AI answer was returned.";
     byId("steps-title").hidden = !result.steps.length;
     byId("insight-steps").replaceChildren(...result.steps.map((step) => node("li", step)));
     byId("available-trainers").replaceChildren(...result.trainers.map((name) => new Option(name, name)));
@@ -106,28 +127,21 @@
   }
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
-    const token = code.value.trim() || access;
+    const token = readCode();
     const selectedMode = mode.value;
     if (!token) { code.focus(); return; }
     submit.disabled = true;
     form.setAttribute("aria-busy", "true");
     showStatus("Analyzing feedback…");
     try {
-      const response = await fetch("/api/feedback/?action=insights", {
-        method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-        body: JSON.stringify({ mode: selectedMode, department: department.value, trainer: trainer.value, question: question.value }),
-        signal: AbortSignal.timeout(27_000),
-      });
-      const result = await response.json();
-      if (response.status === 401) { access = ""; code.value = ""; code.required = true; code.focus(); }
-      if (!response.ok) throw new Error(result.error || "The analysis could not be completed.");
-      access = token;
-      code.value = "";
-      code.required = false;
-      code.placeholder = "Access confirmed for this visit";
+      const result = await request("insights", {
+        mode: selectedMode, department: department.value, trainer: trainer.value, question: question.value,
+      }, token);
+      acceptCode(token);
       render(result, selectedMode);
       showStatus("");
     } catch (error) {
+      if (error.status === 401) onUnauthorized();
       showStatus(error instanceof SyntaxError || error.name === "TimeoutError" ? "The analysis service could not be reached. Please retry." : error.message);
     } finally {
       form.removeAttribute("aria-busy");
@@ -158,5 +172,6 @@
   }
   const selected = new URLSearchParams(window.location.search).get("department");
   if (["it", "core"].includes(selected)) department.value = selected;
+  bindProbe({ readCode, acceptCode, onUnauthorized });
   updateMode();
 })();

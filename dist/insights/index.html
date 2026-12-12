@@ -7,8 +7,9 @@
   <meta name="theme-color" content="#172c25">
   <title>AI Insights | Trainer Feedback</title>
   <link rel="stylesheet" href="../styles.css?v=9">
-  <link rel="stylesheet" href="./insights.css">
-  <script src="./insights.js" defer></script>
+  <link rel="stylesheet" href="./insights.css?v=2">
+  <script src="./model-status.js" defer></script>
+  <script src="./insights.js?v=2" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#insights">Skip to analysis</a>
@@ -17,7 +18,7 @@
       <a class="brand" href="../"><span class="brand-icon" aria-hidden="true"><i></i><i></i><i></i></span><span class="brand-name">Trainer Feedback</span></a>
       <nav class="topbar-nav" aria-label="Dashboard">
         <a href="../">IT Department</a><a href="../core/">Core Department</a>
-        <a href="../upload/">Upload feedback</a><a href="./" aria-current="page">AI Insights</a>
+        <a href="../upload/">Upload feedback</a><a href="./" aria-current="page">AI Insights</a><a href="../chat/">Feedback Chat</a>
       </nav>
     </div>
   </header>
@@ -48,6 +49,8 @@
           <button class="insight-submit" id="insight-submit" type="submit">Run analysis</button>
           <p id="insight-status" role="status" hidden></p>
         </form>
+        <button type="button" class="copy-insight" id="check-models">Test AI connections</button>
+        <div class="model-results" id="model-results" role="status"></div>
       </section>
       <div class="insights-results">
         <section id="insight-empty" class="panel empty-insight">
@@ -57,6 +60,7 @@
         <div id="insight-result" hidden>
           <section class="panel answer-panel" aria-labelledby="answer-title">
             <div class="insight-heading"><h2 id="answer-title" tabindex="-1">Feedback analysis</h2><span id="provider-state" class="engine-label"></span></div>
+            <p class="insight-note" id="answer-scope"></p>
             <p id="answer"></p>
             <h3 id="steps-title">Suggested actions</h3><ul id="insight-steps" aria-labelledby="steps-title"></ul>
             <p id="provider-help" class="insight-note" hidden></p>
