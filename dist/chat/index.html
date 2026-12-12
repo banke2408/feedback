@@ -7,10 +7,11 @@
   <meta name="theme-color" content="#172c25">
   <title>Feedback Chat | Trainer Feedback</title>
   <link rel="stylesheet" href="../styles.css?v=9">
-  <link rel="stylesheet" href="../insights/insights.css?v=2">
+  <link rel="stylesheet" href="../insights/insights.css?v=3">
   <link rel="stylesheet" href="./chat.css">
   <script src="../insights/model-status.js" defer></script>
-  <script src="./chat.js" defer></script>
+  <script src="../insights/feedback-table.js" defer></script>
+  <script src="./chat.js?v=2" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#chat">Skip to chat</a>
@@ -26,7 +27,7 @@
   <main id="chat" class="layout insights-layout">
     <section class="insights-hero" aria-labelledby="chat-title">
       <h1 id="chat-title">Feedback Chat</h1>
-      <p>Ask a question about learner feedback, follow up on the answer, or get help using the dashboard.</p>
+      <p>Look up trainer and section records, ask about learner feedback, or get help using the dashboard.</p>
     </section>
     <div class="insights-grid">
       <aside class="panel insight-controls chat-controls" aria-labelledby="chat-scope">
@@ -48,6 +49,8 @@
         <div class="chat-log" id="chat-log" role="log" aria-label="Conversation messages" aria-live="polite">
           <div id="chat-empty"><p>Choose a starting question or write your own.</p>
             <div class="insight-prompts">
+              <button type="button" data-question="Show the trainer and section directory.">Trainer and section directory</button>
+              <button type="button" data-question="Which section has the most training concerns?">Compare section concerns</button>
               <button type="button" data-question="What are the biggest infrastructure issues?">Explore facilities</button>
               <button type="button" data-question="Which training issues should we prioritize?">Review training priorities</button>
               <button type="button" data-question="How do I upload a scanned feedback document?">Help with uploads</button>

@@ -10,6 +10,7 @@
   const status = byId("insight-status");
   const submit = byId("insight-submit");
   const { request, bindProbe, messages } = window.feedbackModels;
+  const { explorerLink, makeTable, scopeLabel } = window.feedbackTable;
   const formatter = new Intl.NumberFormat("en-IN");
   const labels = { good: "Positive", mixed: "Mixed", bad: "Improvement", campus: "Infrastructure", neutral: "Observation" };
   const modeNotes = {
@@ -63,13 +64,10 @@
   }
   function evidenceCard(point) {
     const card = node("article", null, "evidence-card");
-    const context = [point.id, point.trainer, point.batch, point.date, point.page && `Page ${point.page}`, point.entry && `Entry ${point.entry}`].filter(Boolean);
+    const context = [point.id, point.trainer, point.batch, point.semester && `Sem ${point.semester}`, point.date, point.page && `Page ${point.page}`, point.entry && `Entry ${point.entry}`].filter(Boolean);
     card.append(node("p", context.join(" · "), "insight-note"), node("blockquote", point.text));
     const link = node("a", "Find in feedback explorer");
-    const url = new URL(point.department === "core" ? "../core/" : "../", window.location.href);
-    url.searchParams.set("q", point.text.slice(0, 140));
-    url.hash = "explorer";
-    link.href = url;
+    link.href = explorerLink(point, point.text);
     card.append(link);
     return card;
   }
@@ -77,13 +75,16 @@
     byId("insight-empty").hidden = true;
     byId("insight-result").hidden = false;
     byId("answer").textContent = result.answer;
-    const departmentLabels = { all: "Both departments", it: "IT Department", core: "Core Department" };
-    byId("answer-scope").textContent = [departmentLabels[result.scope.department], result.scope.trainer].filter(Boolean).join(" · ");
+    byId("answer-scope").textContent = scopeLabel(result.scope);
+    const table = byId("answer-table");
+    table.replaceChildren(...(result.table ? [makeTable(result.table)] : []));
+    table.hidden = !result.table;
     summary = [result.answer, ...result.steps.map((step) => `• ${step}`)].join("\n\n");
     byId("copy-status").textContent = "";
-    byId("provider-state").textContent = result.status === "ai" ? `${result.provider} · ${result.model}` : "Data summary";
+    byId("provider-state").textContent = result.status === "ai" ? `${result.provider} · ${result.model}`
+      : result.status === "verified" ? "Verified records" : "Data summary";
     const help = byId("provider-help");
-    help.hidden = result.status === "ai" || result.status === "summary";
+    help.hidden = result.status === "ai" || result.status === "summary" || result.status === "verified";
     help.textContent = result.status === "setup_required" ? `${result.provider} has no server key configured.`
       : result.attempts?.map(({ provider, state }) => `${provider}: ${messages[state] ?? "unavailable"}`).join(" ") || "No AI answer was returned.";
     byId("steps-title").hidden = !result.steps.length;

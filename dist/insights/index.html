@@ -7,9 +7,10 @@
   <meta name="theme-color" content="#172c25">
   <title>AI Insights | Trainer Feedback</title>
   <link rel="stylesheet" href="../styles.css?v=9">
-  <link rel="stylesheet" href="./insights.css?v=2">
+  <link rel="stylesheet" href="./insights.css?v=3">
   <script src="./model-status.js" defer></script>
-  <script src="./insights.js?v=2" defer></script>
+  <script src="./feedback-table.js" defer></script>
+  <script src="./insights.js?v=3" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#insights">Skip to analysis</a>
@@ -62,6 +63,7 @@
             <div class="insight-heading"><h2 id="answer-title" tabindex="-1">Feedback analysis</h2><span id="provider-state" class="engine-label"></span></div>
             <p class="insight-note" id="answer-scope"></p>
             <p id="answer"></p>
+            <div id="answer-table" hidden></div>
             <h3 id="steps-title">Suggested actions</h3><ul id="insight-steps" aria-labelledby="steps-title"></ul>
             <p id="provider-help" class="insight-note" hidden></p>
             <button type="button" class="copy-insight" id="copy-insight">Copy summary</button><span id="copy-status" class="insight-note" role="status"></span>

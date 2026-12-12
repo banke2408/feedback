@@ -12,6 +12,7 @@
   const send = byId("send-question");
   const clear = byId("clear-chat");
   const { request, bindProbe, messages } = window.feedbackModels;
+  const { explorerLink, makeTable, scopeLabel } = window.feedbackTable;
   const threads = new Map();
   let access = "";
   let pending = false;
@@ -62,12 +63,9 @@
     details.append(node("summary", "Source comments"));
     for (const point of visible) {
       const article = node("article", "", "evidence-card");
-      const context = [point.id, point.trainer, point.batch, point.page && `Page ${point.page}`, point.entry && `Entry ${point.entry}`].filter(Boolean);
+      const context = [point.id, point.trainer, point.batch, point.semester && `Sem ${point.semester}`, point.page && `Page ${point.page}`, point.entry && `Entry ${point.entry}`].filter(Boolean);
       const link = node("a", "Open in feedback explorer");
-      const url = new URL(point.department === "core" ? "../core/" : "../", location.href);
-      url.searchParams.set("q", point.text.slice(0, 140));
-      url.hash = "explorer";
-      link.href = url;
+      link.href = explorerLink(point, point.text);
       article.append(node("p", context.join(" · "), "insight-note"), node("blockquote", point.text), link);
       details.append(article);
     }
@@ -78,9 +76,10 @@
     const prompt = node("article", "", "chat-turn user");
     prompt.append(node("span", "You", "insight-note"), node("p", question));
     const answer = node("article", "", "chat-turn assistant");
-    const label = result.status === "ai" ? `${result.provider} · ${result.model}` : result.support ? "Dashboard help" : "Data summary";
-    const scope = result.scope.trainer || department.options[department.selectedIndex].text;
-    answer.append(node("span", `${label} · ${scope}`, "insight-note"), node("p", result.answer));
+    const label = result.status === "ai" ? `${result.provider} · ${result.model}`
+      : result.status === "verified" ? "Verified records" : result.support ? "Dashboard help" : "Data summary";
+    answer.append(node("span", `${label} · ${scopeLabel(result.scope)}`, "insight-note"), node("p", result.answer));
+    if (result.table) answer.append(makeTable(result.table));
     if (result.steps.length) {
       const list = node("ul");
       list.append(...result.steps.map((step) => node("li", step)));

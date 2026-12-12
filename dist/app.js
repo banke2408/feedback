@@ -114,9 +114,8 @@
   const batchFilter = byId("batch-filter");
   const topicFilter = byId("topic-filter");
   const search = byId("search");
-  if (window.location?.search) {
-    search.value = new URLSearchParams(window.location.search).get("q")?.slice(0, 160) ?? "";
-  }
+  const linkedFilters = new URLSearchParams(window.location?.search);
+  search.value = linkedFilters.get("q")?.slice(0, 160) ?? "";
   const results = byId("results");
   const pageSize = 12;
   const state = { category: "", page: 1 };
@@ -673,7 +672,16 @@
   renderImprovementChart();
   renderHighlights(overall);
   renderAnalysis();
-  updateBatchOptions("");
+  const identity = (name) => String(name ?? "").normalize("NFKC").trim().toLocaleLowerCase("en-IN");
+  const linkedTrainer = identity(linkedFilters.get("trainer"));
+  const linkedBatch = identity(linkedFilters.get("batch"));
+  const linkedSemester = linkedFilters.get("semester");
+  trainerFilter.value = trainers.find((name) => identity(name) === linkedTrainer) ?? "";
+  const matching = linkedBatch ? feedbackPoints.filter((point) => identity(point.record.batch) === linkedBatch
+    && (!linkedSemester || String(point.record.semester) === linkedSemester)
+    && (!trainerFilter.value || point.trainer === trainerFilter.value)) : [];
+  const batchKeys = [...new Set(matching.map(({ batchKey }) => batchKey))];
+  updateBatchOptions(batchKeys.length === 1 ? batchKeys[0] : "");
   render();
   byId("skip-to-feedback").hidden = false;
   byId("dashboard-navigation").hidden = false;

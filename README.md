@@ -44,10 +44,12 @@ Open `/insights/` with the management access code. Choose one or both department
 
 Open `/chat/` for follow-up questions and dashboard help. The chat keeps the latest three exchanges as context in the browser for each department and trainer selection. Auto uses OpenAI for chat and questions, and Gemini for theme review, with failover to the other configured provider. You can choose one provider explicitly in chat.
 
+The server builds a SQLite query index from all original feedback and approved Vercel Blob imports in the selected department scope. Ask “Who handled CSE section D?”, “Which sections did this trainer handle?”, or “Which section has the most training concerns?” Exact lookups use the published records and link to the matching trainer, batch, and semester in the feedback explorer. The directory reflects recorded feedback and its dates. Use the college timetable to confirm current assignments.
+
 - `GEMINI_API_KEY` enables Gemini theme review. `GEMINI_INSIGHTS_MODEL` optionally overrides the default `gemini-3.1-flash-lite`.
 - `OPENAI_API_KEY` enables questions and trend explanations. `OPENAI_INSIGHTS_MODEL` optionally overrides the default `gpt-5.4-mini`.
 
-Configure provider keys as sensitive Vercel environment variables. With provider keys absent, the workspace shows verified counts, ranked topics, source comments, and eligible trend scenarios. When a provider is connected, the function sends scope totals and a bounded selection of published excerpts with common contact details, student IDs, and known trainer names removed. Provider outputs are suggestions for review. The application computes the totals and scenario itself.
+Configure provider keys as sensitive Vercel environment variables. With provider keys absent, the workspace still shows verified lookups, counts, ranked topics, source comments, and eligible trend scenarios. When a provider is connected, the function sends exact scope totals, relevant group statistics, and a bounded selection of published excerpts with common contact details, student IDs, and known trainer names removed. Provider outputs are suggestions for review. The application computes the totals and scenario itself.
 
 Redeploy after updating production environment variables. Use **Test AI connections** in either workspace for a minimal generation check for each configured provider. The check shows the configured model and its status without sending trainer feedback or showing key values.
 

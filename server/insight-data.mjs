@@ -34,7 +34,9 @@ export function flattenFeedback(department, dataset, cuts = {}, topics = {}, rev
     return offsets.slice(1).map((end, i) => {
       const tags = topics[record.id]?.[i] ?? reviewed[record.id] ?? [];
       return {
-        department, trainer: record.trainer, batch: record.batch, date: record.date,
+        department, trainer: record.trainer, batch: record.batch, semester: record.semester ?? null,
+        responseId: record.id,
+        program: record.program ?? null, date: record.date,
         page: record.page, entry: record.entry, source: record.source?.split(/[\\/]/).at(-1),
         text: record.comment.slice(offsets[i], end).trim(), tags, category: category(tags),
       };

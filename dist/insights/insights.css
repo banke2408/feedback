@@ -55,4 +55,10 @@
 .evidence-card { padding: .8rem; background: #f4f8f2; border-radius: .7rem; border-left: 3px solid #75a385; }
 .evidence-card blockquote { margin: .3rem 0 .45rem; overflow-wrap: anywhere; }
 .evidence-card a { font-size: .85rem; font-weight: 700; color: #285943; }
+.feedback-data-table { max-width: 100%; margin: .8rem 0; overflow-x: auto; }
+.feedback-data-table table { width: 100%; min-width: 28rem; border-collapse: collapse; background: #fbfdfa; font-size: .8rem; }
+.feedback-data-table caption { padding: .5rem; background: #dcebdd; color: #1d4c36; text-align: left; font-weight: 700; }
+.feedback-data-table th, .feedback-data-table td { padding: .48rem .58rem; border-bottom: 1px solid #d8e4d8; text-align: left; vertical-align: top; }
+.feedback-data-table th { background: #f0f6ee; color: #294c38; }
+.feedback-data-table a { color: #285943; font-weight: 700; }
 @media (max-width: 750px) { .insights-grid { grid-template-columns: 1fr; } .insight-controls { position: static; } }
