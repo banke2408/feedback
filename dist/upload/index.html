@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4f6f0">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="description" content="Upload, review, and publish new trainer feedback.">
+  <title>Upload feedback · Trainer Feedback</title>
+  <link rel="stylesheet" href="../styles.css?v=9">
+  <link rel="stylesheet" href="./upload.css">
+  <script src="./upload.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#upload-main">Skip to the upload form</a>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../" aria-label="Trainer Feedback home">
+        <span class="brand-icon" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="brand-name">Trainer Feedback</span>
+      </a>
+      <nav class="topbar-nav upload-nav" aria-label="Dashboard">
+        <a href="../">IT Department</a>
+        <a href="../core/">Core Department</a>
+        <a href="./" aria-current="page">Upload feedback</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="layout upload-layout" id="upload-main" tabindex="-1">
+    <div class="upload-hero">
+      <div class="upload-hero-copy">
+        <h1>Upload feedback</h1>
+        <p>Add feedback to a trainer’s batch. Check the extracted comments and categories before publishing them to the dashboard.</p>
+      </div>
+      <ol class="upload-progress" aria-label="Import progress">
+        <li id="step-upload" aria-current="step"><span>1</span> Upload</li>
+        <li id="step-review"><span>2</span> Review</li>
+        <li id="step-publish"><span>3</span> Publish</li>
+      </ol>
+    </div>
+
+    <noscript><p class="upload-message" data-kind="error">Enable JavaScript to upload and review feedback.</p></noscript>
+    <p class="upload-message" id="upload-status" role="status" hidden></p>
+
+    <form id="upload-form" class="intake-form" autocomplete="off">
+      <div class="intake-grid">
+        <section class="panel intake-panel" aria-labelledby="details-title">
+          <div class="panel-heading">
+            <h2 id="details-title">Feedback details</h2>
+            <p>Add details now or check the extracted details during review.</p>
+          </div>
+
+          <div class="intake-fields">
+            <label class="filter-field" for="department">
+              <span>Department</span>
+              <select id="department" name="department" required>
+                <option value="">Choose a department</option>
+                <option value="it">IT Department</option>
+                <option value="core">Core Department</option>
+              </select>
+            </label>
+            <label class="filter-field" for="trainer">
+              <span>Trainer <span class="optional">(optional)</span></span>
+              <input id="trainer" name="trainer" placeholder="Trainer name" maxlength="80">
+            </label>
+            <label class="filter-field intake-full" for="batch">
+              <span>Batch or section <span class="optional">(optional)</span></span>
+              <input id="batch" name="batch" placeholder="e.g. CSE A" maxlength="90">
+            </label>
+            <label class="filter-field" for="semester">
+              <span>Semester <span class="optional">(optional)</span></span>
+              <input id="semester" name="semester" type="number" min="1" max="12" step="1" inputmode="numeric" placeholder="e.g. 3">
+            </label>
+            <label class="filter-field" for="feedback-date">
+              <span>Feedback date <span class="optional">(optional)</span></span>
+              <input id="feedback-date" name="date" type="date">
+            </label>
+            <label class="filter-field intake-full" for="import-access">
+              <span>Management access code</span>
+              <input id="import-access" type="password" autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="access-help" required>
+            </label>
+            <p class="field-note intake-full" id="access-help">The code is used for this visit.</p>
+          </div>
+        </section>
+
+        <section class="panel intake-panel" aria-labelledby="source-title">
+          <div class="panel-heading">
+            <h2 id="source-title">Feedback source</h2>
+            <p>Upload a document or paste comments from a transcription.</p>
+          </div>
+
+          <div class="source-modes" role="group" aria-label="Source type">
+            <button type="button" class="source-mode" id="choose-file" aria-pressed="true" aria-controls="file-source">Upload file</button>
+            <button type="button" class="source-mode" id="choose-text" aria-pressed="false" aria-controls="text-source">Paste text</button>
+          </div>
+
+          <div id="file-source">
+            <div class="file-drop" id="file-drop">
+              <span class="file-symbol" aria-hidden="true"><i></i><i></i><i></i></span>
+              <label class="file-label" for="file">Choose a feedback file</label>
+              <input id="file" name="file" type="file" accept=".pdf,.txt,.md,.docx,application/pdf,text/plain,text/markdown,application/vnd.openxmlformats-officedocument.wordprocessingml.document" aria-describedby="file-help">
+              <p id="file-help">PDF, TXT, Markdown (.md), or DOCX up to 3 MB. You can also drop a file here.</p>
+            </div>
+            <div class="selected-file" id="selected-file" hidden>
+              <span id="file-name"></span>
+              <button class="quiet-button" id="remove-file" type="button">Remove file</button>
+            </div>
+          </div>
+
+          <div id="text-source" hidden>
+            <label class="filter-field" for="pasted-feedback">
+              <span>Feedback comments</span>
+              <textarea id="pasted-feedback" name="text" rows="7" maxlength="100000" aria-describedby="paste-help" placeholder="Paste feedback comments here"></textarea>
+            </label>
+            <p class="field-note" id="paste-help">Number each response or leave a blank line between responses.</p>
+          </div>
+
+          <p class="upload-privacy">Review the extracted text for student names, IDs, or contact information before publishing.</p>
+        </section>
+      </div>
+
+      <div class="upload-actions">
+        <button type="submit" id="preview-button" class="primary-button">Extract and review</button>
+      </div>
+    </form>
+
+    <section class="panel review-panel" id="review-section" aria-labelledby="review-title" hidden>
+      <div class="review-heading">
+        <div class="panel-heading">
+          <h2 id="review-title" tabindex="-1">Review extracted feedback</h2>
+          <p id="review-context"></p>
+        </div>
+        <button type="button" class="reset-button" id="change-source">Back to upload</button>
+      </div>
+      <p class="review-guidance">Check the trainer, batch, and classification for each comment. Exclude entries with student identifiers or incorrect text. To correct the wording, return to the upload form and paste a clean transcription.</p>
+      <div id="review-warnings" class="review-warnings" hidden></div>
+      <p class="review-count" id="review-count" aria-live="polite"></p>
+      <form id="review-form" autocomplete="off">
+        <div id="review-items" class="review-items"></div>
+        <div class="review-footer">
+          <button type="submit" class="primary-button" id="confirm-button">Continue to publishing</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="panel publish-result" id="publish-result" aria-labelledby="result-title" hidden>
+      <h2 id="result-title" tabindex="-1">Feedback published</h2>
+      <p id="result-description"></p>
+      <div class="upload-actions">
+        <a id="result-link" class="primary-button" href="../">Open dashboard</a>
+        <button class="reset-button" id="upload-another" type="button">Upload another file</button>
+      </div>
+    </section>
+
+    <dialog class="publish-dialog" id="publish-dialog" aria-labelledby="publish-title">
+      <h2 id="publish-title">Publish reviewed feedback</h2>
+      <p id="publish-context"></p>
+      <form id="publish-form" autocomplete="off">
+        <label class="filter-field" for="publish-access" id="access-field" hidden>
+          <span>Management access code</span>
+          <input id="publish-access" type="password" autocomplete="off" autocapitalize="none" spellcheck="false" disabled>
+        </label>
+        <label class="confirm-check">
+          <input id="publish-confirmation" type="checkbox" required>
+          <span>I reviewed these comments and confirmed they contain no student identifiers.</span>
+        </label>
+        <p class="upload-message" id="publish-status" role="status" hidden></p>
+        <div class="upload-actions">
+          <button type="button" class="reset-button" id="cancel-publish">Keep reviewing</button>
+          <button type="submit" class="primary-button" id="publish-button">Publish feedback</button>
+        </div>
+      </form>
+    </dialog>
+  </main>
+</body>
+</html>

@@ -1,13 +1,73 @@
-(() => {
+(async () => {
   "use strict";
 
   const byId = (id) => document.getElementById(id);
-  const dataset = window.feedbackData;
-  const pointCuts = window.feedbackPointCuts;
-  const pointTopics = window.feedbackPointTopics;
-  const reviewed = window.feedbackTopics;
+  const base = window.feedbackData;
+  const dataset = { ...base, records: Array.isArray(base?.records) ? [...base.records] : [] };
+  const pointCuts = { ...window.feedbackPointCuts };
+  const pointTopics = { ...window.feedbackPointTopics };
+  const reviewed = window.feedbackTopics ?? {};
+  const tagsByRecord = reviewed.tags ?? {};
+  let importCount = 0;
+  let importsUnavailable = false;
 
-  if (!Array.isArray(dataset?.records) || dataset.records.length === 0 || !pointCuts || !pointTopics || !reviewed?.tags) {
+  if (typeof window.fetch === "function") {
+    const department = document.body.dataset.department === "core" ? "core" : "it";
+    const revision = new URLSearchParams(window.location.search).get("published");
+    const url = new URL("/api/feedback/?action=list", window.location.origin);
+    url.searchParams.set("department", department);
+    if (/^[a-f0-9]{12}$/.test(revision ?? "")) url.searchParams.set("published", revision);
+    const bundles = [];
+    const cursors = new Set();
+    const signal = AbortSignal.timeout(12_000);
+    try {
+      let cursor;
+      do {
+        if (cursor) url.searchParams.set("cursor", cursor);
+        const response = await window.fetch(url, { signal });
+        if (response.status === 404 && !cursor) break;
+        if (!response.ok) throw new Error("Feedback imports could not be loaded");
+        const page = await response.json();
+        if (!Array.isArray(page.bundles) || (page.cursor && cursors.has(page.cursor))) {
+          throw new Error("Invalid feedback page");
+        }
+        bundles.push(...page.bundles);
+        cursor = page.cursor;
+        if (cursor) cursors.add(cursor);
+      } while (cursor);
+    } catch {
+      importsUnavailable = true;
+    }
+    if (!importsUnavailable) {
+      const recordIds = new Set(dataset.records.map(({ id }) => id));
+      const normalize = (label) => String(label ?? "").normalize("NFC").trim().toLocaleLowerCase("en-IN");
+      const trainerNames = new Map(dataset.records.map(({ trainer }) => [normalize(trainer), trainer]));
+      const batchNames = new Map(dataset.records.map(({ trainer, batch, semester }) => [
+        JSON.stringify([normalize(trainer), normalize(batch), Number(semester) || null]), batch,
+      ]));
+      for (const bundle of bundles) {
+        if (bundle.department !== department || !Array.isArray(bundle.records)) continue;
+        let added = false;
+        for (const record of bundle.records) {
+          if (recordIds.has(record.id)) continue;
+          const trainerKey = normalize(record.trainer);
+          const batchKey = JSON.stringify([trainerKey, normalize(record.batch), Number(record.semester) || null]);
+          const trainer = trainerNames.get(trainerKey) ?? record.trainer;
+          const batch = batchNames.get(batchKey) ?? record.batch;
+          trainerNames.set(trainerKey, trainer);
+          batchNames.set(batchKey, batch);
+          dataset.records.push({ ...record, trainer, batch });
+          pointCuts[record.id] = bundle.pointCuts[record.id];
+          pointTopics[record.id] = bundle.pointTopics[record.id];
+          recordIds.add(record.id);
+          added = true;
+        }
+        if (added) importCount += 1;
+      }
+    }
+  }
+
+  if (!dataset.records.length || (base?.records?.length && (!window.feedbackPointCuts || !window.feedbackPointTopics || !window.feedbackTopics?.tags))) {
     byId("data-error").hidden = false;
     return;
   }
@@ -81,7 +141,7 @@
     const cuts = [0, ...(pointCuts[record.id] ?? []), comment.length];
     return cuts.slice(1).map((end, index) => {
       const text = comment.slice(cuts[index], end).trim();
-      const tags = pointTopics[record.id]?.[index] ?? reviewed.tags[record.id] ?? [];
+      const tags = pointTopics[record.id]?.[index] ?? tagsByRecord[record.id] ?? [];
       return {
         record,
         trainer: record.trainer,
@@ -185,9 +245,14 @@
     }
     byId("coverage").textContent = `${plural(pointTotal, "feedback point")} across ${plural(trainerBatchTotal, "trainer batch", "trainer batches")}`;
     const sourceCount = dataset.sources?.length;
-    byId("provenance-note").textContent = sourceCount
-      ? `Transcribed from ${plural(sourceCount, "handwritten feedback PDF")}. Each point includes its source page and form entry.`
-      : "Each point includes the available source reference.";
+    const provenance = [];
+    if (sourceCount) provenance.push(`Transcribed from ${plural(sourceCount, "handwritten feedback PDF")}.`);
+    if (importCount) provenance.push(`Includes ${plural(importCount, "reviewed feedback import")}.`);
+    provenance.push(importCount || !sourceCount
+      ? "Each point includes its available source reference."
+      : "Each point includes its source page and form entry.");
+    if (importsUnavailable) provenance.push("Recent imports could not be loaded. Refresh to try again.");
+    byId("provenance-note").textContent = provenance.join(" ");
 
     for (const trainer of trainers) {
       const rows = feedbackPoints.filter((point) => point.trainer === trainer);
@@ -246,14 +311,15 @@
     byId("category-note").append(node("p", "", "A comment can contain more than one distinct point. Excerpts from the same comment share its source page and entry."));
     const notes = Array.isArray(dataset.notes) ? dataset.notes.filter((note) => typeof note === "string") : [];
     for (const note of notes) byId("category-note").append(node("p", "", note));
-    if (dataset.sources?.length) {
-      byId("source-note").textContent = `Source: ${plural(dataset.sources.length, "learner feedback PDF")}`;
-    }
+    const sources = [];
+    if (dataset.sources?.length) sources.push(plural(dataset.sources.length, "learner feedback PDF"));
+    if (importCount) sources.push(plural(importCount, "reviewed import"));
+    if (sources.length) byId("source-note").textContent = `Sources: ${sources.join(" and ")}`;
   }
 
   function renderAnalysis() {
     for (const trainer of trainers) {
-      const summary = reviewed?.summaries[trainer];
+      const summary = reviewed.summaries?.[trainer];
       if (!summary) continue;
       const rows = trainingPoints.filter((point) => point.trainer === trainer && point.topics.some((tag) => tag.group === "trainer"));
       const totals = countCategories(rows, "trainer");

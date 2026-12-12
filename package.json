@@ -1,0 +1,20 @@
+{
+  "name": "trainer-feedback-dashboard",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22.13.0" },
+  "scripts": {
+    "dev": "node --env-file-if-exists=.env.local server/dev.mjs",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@vercel/blob": "2.9.0",
+    "pdfjs-dist": "6.5.438",
+    "saxes": "6.0.0",
+    "yauzl": "3.4.0"
+  },
+  "overrides": {
+    "@vercel/cli-config": { "zod": "4.6.6" }
+  }
+}

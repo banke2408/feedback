@@ -17,7 +17,23 @@ For Core, copy `core-feedback.js` into `dist/core/`.
 Start the local server from the repository root.
 
 ```sh
-python3 -m http.server 8000 --bind 127.0.0.1 --directory dist
+npm ci
+cp .env.example .env.local
+npm run dev
 ```
 
-Open the [IT dashboard](http://127.0.0.1:8000/) or the [Core dashboard](http://127.0.0.1:8000/core/). Each dashboard loads its own authorized data files, which are ignored by Git.
+Use Node.js 22.13 or later. Set `FEEDBACK_ADMIN_TOKEN` in `.env.local` to a random access code of at least 24 characters to enable imports. Open the [IT dashboard](http://127.0.0.1:8000/), [Core dashboard](http://127.0.0.1:8000/core/), or [upload page](http://127.0.0.1:8000/upload/). Standalone static serving still supports the original dashboard data files.
+
+## Import feedback
+
+1. Select a department and upload a text-based PDF, DOCX, TXT, or Markdown document up to 3 MiB. You can also paste up to 100,000 characters. For predictable recognition, label headings as `Trainer:`, `Batch:` or `Section:`, `Semester:`, and `Date:`. Numbered comments, bullets, and paragraphs can contain separate entries.
+2. Review the original excerpts, extracted metadata, and suggested categories and topics. Correct metadata and classifications or exclude individual comments. A factual comment or uncertain tone can remain an observation.
+3. Confirm and publish. Only approved comments are added to the selected department. The same source with the same metadata is saved once. Uploaded files and unapproved drafts are not stored. For scanned or handwritten PDFs without selectable text, run OCR or paste the transcribed comments first.
+
+The Vercel production dashboards are public. Include only feedback cleared for that audience. The management access code protects extraction and publishing. Approved feedback points are readable by dashboard visitors.
+
+## Deploy the backend on Vercel
+
+Connect a **private** Vercel Blob store to the project so Vercel supplies `BLOB_READ_WRITE_TOKEN`. Set `FEEDBACK_ADMIN_TOKEN` as a sensitive environment variable. Deploy the project from the repository root. Operational deployments can provide the authorized `dist/` data files without checking them into Git. The storage token and management code must stay server-side. Local development uses `.feedback-storage/` and does not require a Blob account.
+
+Run `npm test` to check extraction and the publishing workflow.

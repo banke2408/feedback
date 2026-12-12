@@ -15,7 +15,7 @@
   <script src="./feedback-highlights.js" defer></script>
   <script src="./feedback-points.js" defer></script>
   <script src="./feedback-point-topics.js?v=9" defer></script>
-  <script src="./app.js?v=10" defer></script>
+  <script src="./app.js?v=11" defer></script>
 </head>
 <body>
   <a class="skip-link" id="skip-to-feedback" href="#explorer" hidden>Skip to feedback explorer</a>
@@ -38,6 +38,7 @@
     <nav class="department-nav" aria-label="Department">
       <a href="./" aria-current="page">IT Department</a>
       <a href="./core/index.html">Core Department</a>
+      <a href="./upload/">Upload feedback</a>
     </nav>
   </div>
 
@@ -111,6 +112,12 @@
           <p class="kpi-label">Infrastructure</p>
           <p class="kpi-value" id="kpi-campus">–</p>
           <p class="kpi-note">College facility issues</p>
+        </article>
+        <article class="kpi neutral" id="kpi-observation-card" hidden>
+          <span class="kpi-icon" aria-hidden="true">·</span>
+          <p class="kpi-label">Observation</p>
+          <p class="kpi-value" id="kpi-observation">–</p>
+          <p class="kpi-note">Factual or uncertain in tone</p>
         </article>
       </div>
 

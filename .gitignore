@@ -1,4 +1,9 @@
 .DS_Store
+node_modules/
+.vercel/
+.env*
+!.env.example
+.feedback-storage/
 
 # Private feedback data and source documents
 /dist/feedback-data.js

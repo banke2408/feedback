@@ -1,0 +1,17 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "buildCommand": "",
+  "outputDirectory": "dist",
+  "trailingSlash": true,
+  "rewrites": [
+    { "source": "/core/", "destination": "/core/index.html" },
+    { "source": "/upload/", "destination": "/upload/index.html" }
+  ],
+  "functions": {
+    "api/feedback.mjs": {
+      "maxDuration": 30,
+      "includeFiles": "node_modules/pdfjs-dist/{cmaps,standard_fonts}/**"
+    }
+  }
+}
