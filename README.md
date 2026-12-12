@@ -37,3 +37,14 @@ The Vercel production dashboards are public. Include only feedback cleared for t
 Connect a **private** Vercel Blob store to the project so Vercel supplies `BLOB_READ_WRITE_TOKEN`. Set `FEEDBACK_ADMIN_TOKEN` as a sensitive environment variable. Deploy the project from the repository root. Operational deployments can provide the authorized `dist/` data files without checking them into Git. The storage token and management code must stay server-side. Local development uses `.feedback-storage/` and does not require a Blob account.
 
 Run `npm test` to check extraction and the publishing workflow.
+
+## AI Insights
+
+Open `/insights/` with the management access code. Choose one or both departments, an optional trainer, and an analysis mode. The server includes the original dashboard data and approved document imports in its totals.
+
+- `GEMINI_API_KEY` enables Gemini theme review. `GEMINI_INSIGHTS_MODEL` optionally overrides the default `gemini-3.1-flash-lite`.
+- `OPENAI_API_KEY` enables questions and trend explanations. `OPENAI_INSIGHTS_MODEL` optionally overrides the default `gpt-5.4-mini`.
+
+Configure provider keys as sensitive Vercel environment variables. With provider keys absent, the workspace shows verified counts, ranked topics, source comments, and eligible trend scenarios. When a provider is connected, the function sends scope totals and a bounded selection of published excerpts with common contact details, student IDs, and known trainer names removed. Provider outputs are suggestions for review. The application computes the totals and scenario itself.
+
+Trend scenarios require two consecutive 14-day windows ending on the latest recorded feedback date. Each window needs at least 20 points and two distinct dates. The scenario describes the expected concern rate if the next group has a similar mix.

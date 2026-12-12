@@ -2,6 +2,7 @@ import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
 import { extractDocument, DocumentExtractionError, MAX_DOCUMENT_BYTES } from './extract-document.mjs';
 import { parseFeedback } from './feedback-parser.mjs';
 import { openImportStore } from './import-store.mjs';
+import { getInsights, readInsightInput } from './insights.mjs';
 
 const DEPARTMENTS = new Set(['it', 'core']);
 const FACILITY_TOPICS = new Set(['fans', 'computers', 'facilities']);
@@ -305,10 +306,21 @@ export async function handleFeedbackRequest(request, env = process.env) {
       const page = await store.page(selected, cursor);
       return json(page, 200, { 'Cache-Control': 'public, max-age=0', 'Vercel-CDN-Cache-Control': 'max-age=15' });
     }
-    if (action !== 'preview' && action !== 'publish') return json({ error: 'Feedback endpoint not found.' }, 404);
+    if (!['preview', 'publish', 'insights'].includes(action)) return json({ error: 'Feedback endpoint not found.' }, 404);
     if (request.method !== 'POST') return json({ error: 'Method not allowed.' }, 405, { Allow: 'POST' });
     const token = env.FEEDBACK_ADMIN_TOKEN;
     checkAuthorization(request, token);
+    if (action === 'insights') {
+      const bytes = await readBody(request, 4096);
+      let input;
+      try {
+        input = readInsightInput(JSON.parse(bytes));
+      } catch {
+        fail(400, 'invalid_insights', 'Enter a question and select a valid analysis scope.');
+      }
+      if (!input) fail(400, 'invalid_insights', 'Enter a question and select a valid analysis scope.');
+      return json(await getInsights(input, env));
+    }
     return action === 'preview' ? await createDraft(request, token) : await publishDraft(request, token, openImportStore(env));
   } catch (error) {
     if (error instanceof ImportError || error instanceof DocumentExtractionError) {

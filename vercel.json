@@ -6,12 +6,13 @@
   "trailingSlash": true,
   "rewrites": [
     { "source": "/core/", "destination": "/core/index.html" },
-    { "source": "/upload/", "destination": "/upload/index.html" }
+    { "source": "/upload/", "destination": "/upload/index.html" },
+    { "source": "/insights/", "destination": "/insights/index.html" }
   ],
   "functions": {
     "api/feedback.mjs": {
       "maxDuration": 30,
-      "includeFiles": "node_modules/pdfjs-dist/{cmaps,standard_fonts}/**"
+      "includeFiles": "{node_modules/pdfjs-dist/cmaps/**,node_modules/pdfjs-dist/standard_fonts/**,dist/**}"
     }
   }
 }

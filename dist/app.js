@@ -114,6 +114,9 @@
   const batchFilter = byId("batch-filter");
   const topicFilter = byId("topic-filter");
   const search = byId("search");
+  if (window.location?.search) {
+    search.value = new URLSearchParams(window.location.search).get("q")?.slice(0, 160) ?? "";
+  }
   const results = byId("results");
   const pageSize = 12;
   const state = { category: "", page: 1 };

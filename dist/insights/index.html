@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#172c25">
+  <title>AI Insights | Trainer Feedback</title>
+  <link rel="stylesheet" href="../styles.css?v=9">
+  <link rel="stylesheet" href="./insights.css">
+  <script src="./insights.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#insights">Skip to analysis</a>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="brand-icon" aria-hidden="true"><i></i><i></i><i></i></span><span class="brand-name">Trainer Feedback</span></a>
+      <nav class="topbar-nav" aria-label="Dashboard">
+        <a href="../">IT Department</a><a href="../core/">Core Department</a>
+        <a href="../upload/">Upload feedback</a><a href="./" aria-current="page">AI Insights</a>
+      </nav>
+    </div>
+  </header>
+  <main id="insights" class="layout insights-layout">
+    <section class="insights-hero" aria-labelledby="insights-title">
+      <h1 id="insights-title">AI Insights</h1>
+      <p>Review feedback, ask a management question, or explore how concerns change over time. Open the source comments behind each result.</p>
+    </section>
+    <div class="insights-grid">
+      <section class="panel insight-controls" aria-labelledby="scope-title">
+        <h2 id="scope-title">Analyze feedback</h2>
+        <form id="insight-form">
+          <label class="filter-field"><span>Analysis</span>
+            <select id="mode" name="mode"><option value="review">Review themes</option><option value="ask">Ask a question</option><option value="trend">Explore trends</option></select>
+          </label>
+          <p class="insight-note" id="mode-note"></p>
+          <label class="filter-field"><span>Department</span>
+            <select id="department" name="department"><option value="all">Both departments</option><option value="it">IT Department</option><option value="core">Core Department</option></select>
+          </label>
+          <label class="filter-field"><span>Trainer (optional)</span><input id="insight-trainer" name="trainer" list="available-trainers" maxlength="100" placeholder="All trainers"><datalist id="available-trainers"></datalist></label>
+          <label class="filter-field"><span id="question-label">Focus (optional)</span><textarea id="question" name="question" maxlength="600" rows="3" placeholder="What should we prioritize this month?"></textarea></label>
+          <div class="insight-prompts" aria-label="Example questions">
+            <button type="button" data-mode="ask" data-question="What are the biggest classroom infrastructure issues?">Infrastructure issues</button>
+            <button type="button" data-mode="ask" data-question="Where are learners asking for clearer notes or more practice?">Notes and practice</button>
+            <button type="button" data-mode="trend" data-question="">Concern trends</button>
+          </div>
+          <label class="filter-field"><span>Management access code</span><input id="insight-code" type="password" required autocomplete="off" spellcheck="false"></label>
+          <button class="insight-submit" id="insight-submit" type="submit">Run analysis</button>
+          <p id="insight-status" role="status" hidden></p>
+        </form>
+      </section>
+      <div class="insights-results">
+        <section id="insight-empty" class="panel empty-insight">
+          <h2>Your analysis will appear here</h2>
+          <p>Choose a department and run an analysis to see the counts, themes, and source comments for that selection.</p>
+        </section>
+        <div id="insight-result" hidden>
+          <section class="panel answer-panel" aria-labelledby="answer-title">
+            <div class="insight-heading"><h2 id="answer-title" tabindex="-1">Feedback analysis</h2><span id="provider-state" class="engine-label"></span></div>
+            <p id="answer"></p>
+            <h3 id="steps-title">Suggested actions</h3><ul id="insight-steps" aria-labelledby="steps-title"></ul>
+            <p id="provider-help" class="insight-note" hidden></p>
+            <button type="button" class="copy-insight" id="copy-insight">Copy summary</button><span id="copy-status" class="insight-note" role="status"></span>
+          </section>
+          <div class="insight-totals" id="insight-counts" aria-label="Verified feedback counts"></div>
+          <section class="panel data-panel" aria-labelledby="topics-title">
+            <h2 id="topics-title">Most flagged topics</h2><p class="insight-note">A point can mention several topics.</p><ul id="priority-list" class="priority-list"></ul>
+          </section>
+          <section class="panel data-panel" id="trend-panel" aria-labelledby="trend-title" hidden>
+            <h2 id="trend-title">Weekly feedback volume</h2>
+            <div id="trend-bars" class="trend-bars" role="list" aria-label="Weekly feedback volumes"></div>
+            <p id="trend-scenario"></p><p class="insight-note" id="trend-sample"></p>
+          </section>
+          <section class="panel data-panel" aria-labelledby="evidence-title">
+            <h2 id="evidence-title">Source comments</h2><p id="evidence-description" class="insight-note"></p>
+            <div class="evidence-list" id="insight-evidence"></div>
+          </section>
+        </div>
+      </div>
+    </div>
+  </main>
+</body>
+</html>
